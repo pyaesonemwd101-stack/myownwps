@@ -55,7 +55,8 @@ st.markdown("""
 API_KEY = ""  # Managed by environment
 MODEL_ID = "gemini-2.5-flash-preview-09-2025"
 
-# Initialize Session State for Large Scale Data
+# --- INITIALIZE ALL SESSION STATE VARIABLES ---
+# This prevents the AttributeError: st.session_state has no attribute 'reset_key'
 if 'library' not in st.session_state:
     st.session_state.library = {}
 if 'active_doc' not in st.session_state:
@@ -64,6 +65,8 @@ if 'content_buffer' not in st.session_state:
     st.session_state.content_buffer = ""
 if 'reset_trigger' not in st.session_state:
     st.session_state.reset_trigger = 0
+if 'reset_key' not in st.session_state:
+    st.session_state.reset_key = 0
 
 def transcribe_ai_pro(audio_bytes, lang):
     """AI Voice to Text - Context Aware for Novels"""
@@ -105,8 +108,11 @@ with st.sidebar:
 # --- MAIN EDITOR AREA ---
 st.title(f"📝 {st.session_state.active_doc}")
 
+# Ensure the app doesn't crash on empty buffers
+if st.session_state.content_buffer is None:
+    st.session_state.content_buffer = ""
+
 # High-Performance Editor Implementation
-# Note: For 10,000,000+ words, we use a buffered approach
 editor_content = st_quill(
     value=st.session_state.content_buffer,
     placeholder="စတင်ရေးသားပါ...",
@@ -158,8 +164,3 @@ with col_export:
         mime="application/msword",
         use_container_width=True
     )
-
-# --- AUTOMATIC ERROR FIXING ---
-# Ensure the app doesn't crash on empty buffers
-if st.session_state.content_buffer is None:
-    st.session_state.content_buffer = ""
